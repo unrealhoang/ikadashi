@@ -9,7 +9,7 @@
 | M2 | Recoverable local replica and snapshot transfer | M1 | D3, D4, D5 |
 | M3 | Reconfigurable cluster and authoritative reads | M2 | D6 |
 | M4 | Progress under overload and recovery | M3 | D7, D8 |
-| M5 | Reference market and release evidence | M4 | D9, D10 |
+| M5 | Service integration and release evidence | M4 | D9, D10 |
 
 [Decision register](13-open-questions.md) · [Verification rules](08-testing.md) · [Dependency boundaries](12-package-layout.md)
 
@@ -51,7 +51,7 @@ Exercise explicit bootstrap, restart, join, learner catch-up, promotion, leaders
 
 **Question.** Which conditions guarantee eventual progress, and what fits within the agreed resource budget?
 
-Extend the model with finite queues and fairness for enabled completion paths. Withhold storage, transport and consumer progress independently and together. Restore under load, including with retained obligations exceeding normal admission. Measure copy cost after capture, tick lag, election churn, throughput, tail latency and peak memory. Include a single large fan-out order. Record hardware, workload, durations, distributions and all queue limits.
+Extend the model with finite queues and fairness for enabled completion paths. Withhold storage, transport and consumer progress independently and together. Restore under load, including with retained obligations exceeding normal admission. Measure copy cost after capture, tick lag, election churn, throughput, tail latency and peak memory. Include a command with many outputs. Record hardware, workload, durations, distributions and all queue limits.
 
 **Exit.** On the agreed envelope each admitted operation resolves or reports its permitted failure, queues drain after dependencies recover, no gap loses an output and measured bounds hold. Removing the completion path exposes a reproducible stall. Report model bounds separately from measured performance and any proved properties. Without agreed thresholds this gate stays open.
 
@@ -59,6 +59,6 @@ Extend the model with finite queues and fairness for enabled completion paths. W
 
 **Question.** Can another host author reproduce the advertised guarantees from a clean checkout?
 
-Build the [market history](09-matching-engine.md) using computed fills, durable consumer effects and the previous gates. Document startup, retry, recovery, shutdown, upgrade compatibility and unsupported deployment conditions. Review the smallest interface used across that boundary.
+Run the [service histories](09-service-histories.md) through the same host. Exercise a reply-only register and a service with durable downstream effects without changing the coordinator. Document startup, retry, recovery, shutdown, upgrade compatibility and unsupported deployment conditions. Review the smallest interface used across that boundary.
 
-**Exit.** A clean run executes the documented history including compaction, lost acknowledgement, restart and failover. Compare the exact event stream, consumer effects and client outcomes against a serial oracle. Attach all earlier gate results, the compatibility decision and a claim-by-claim evidence summary. Packaging and publishing remain separate approvals.
+**Exit.** A clean run executes both histories across compaction, restart and failover, with a lost consumer acknowledgement in the event-producing case. Compare applied prefixes, replies, logical events by ID and consumer effects against a serial oracle. Swapping concurrent inputs on one replica must be detected even when the final state matches. Attach all earlier gate results, the compatibility decision and a claim-by-claim evidence summary. Packaging and publishing remain separate approvals.

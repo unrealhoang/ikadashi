@@ -4,7 +4,7 @@
 
 A restart is admissible when the host has excluded obsolete physical writers and validated one compatible history. That history needs a snapshot or initial state, membership at the cut, a compatible suffix including term information, persistent Raft metadata and evidence for the committed replay boundary. Replay only the established committed portion. Preserve any valid uncommitted suffix for Raft.
 
-Rebuild the order book, request outcomes, last event ID, coverage and outstanding payloads. Preserve identity across replays while allocating fresh local operation identities. Reject service if any prerequisite is ambiguous. The current machine accepts a supplied image and commit boundary. Proving their provenance belongs to the host.
+Rebuild application state, request outcomes, last event ID, coverage and outstanding payloads. Preserve identity across replays while allocating fresh local operation identities. Reject service if any prerequisite is ambiguous. The current machine accepts a supplied image and commit boundary. Proving their provenance belongs to the host.
 
 ## 7.2 Local capture and trim
 
@@ -13,7 +13,7 @@ Rebuild the order book, request outcomes, last event ID, coverage and outstandin
 3. Publish a recoverable image and compatible metadata. Only then may the host remove data whose state and output obligations are covered.
 4. Reopen after failures before publication, after publication but before trimming, and after trimming. Compare all three outcomes with uninterrupted execution.
 
-Custody evidence may lag. Conservative replay of the same immutable event is safe under P2. Omitting an uncovered payload is a loss even when the order book matches.
+Custody evidence may lag. Conservative replay of the same immutable event is safe under P2. Omitting an uncovered payload is a loss even when the application state matches.
 
 ## 7.3 Incoming cut
 
@@ -27,6 +27,6 @@ The [Composition model](me1/Composition.tla) retains a committed suffix across i
 | --- | --- |
 | After execution, before response | Retrying returns the original result with the same event IDs. |
 | After consumer effect, before acknowledgement | Retransmission cannot duplicate the effect. |
-| During manifest replacement | No mix of old membership and new engine state. |
+| During manifest replacement | No mix of old membership and new application state. |
 | After ownership transfer, before the old writer exits | A late write cannot replace the active generation. |
 | With more pending events than the new budget | All obligations are reconstructible and can drain before intake resumes. |

@@ -1,10 +1,14 @@
 # 01 · The goal
 
-## 1.1 A result that survives a change of leader
+## 1.1 One complete input order per replication group
 
-A client places an order. The engine executes two fills and the connection drops before the client sees the reply. Another replica takes over. Retrying the same request must recover the original result. A consumer that missed the second fill must still be able to obtain it. A consumer that applied the first fill must never apply it twice.
+Ikadashi is a Rust runtime for deterministic in-memory services whose state depends on the order of inputs. A reservation service, a replicated scheduler and a matching engine can all use the same runtime when their participants satisfy [ME-1](../docs/ME-1-runtime-contracts.md).
 
-The proposed first release is a Rust library and a runnable reference host for **one Raft group sequencing one market**. It should make that history reproducible under controlled faults and on a documented durable backend. The host supplies participants meeting [ME-1](../docs/ME-1-runtime-contracts.md). The contract set stays fixed for this runtime.
+For each group, Raft chooses a total order for committed inputs. Every replica applies a prefix of that order. Given the same starting state and prefix, replicas must agree on logical state, request outcomes and any generated events. Concurrent submissions may be ordered either way. Network arrival times do not define the sequence. Separate groups have independent histories.
+
+Every input that can change the outcome belongs in the history, including relevant clock readings and external decisions. The application supplies deterministic transitions. The runtime coordinates durability, ordered application, replies and recovery. A service may emit zero events throughout its lifetime.
+
+The proposed first release is a library and runnable host that reproduce the [service histories](09-service-histories.md) under controlled faults on a documented durable backend.
 
 ## 1.2 Success criteria
 
@@ -15,7 +19,7 @@ The proposed first release is a Rust library and a runnable reference host for *
 
 ## 1.3 Boundaries
 
-Raft supplies consensus. The application supplies matching rules, deterministic inputs and result semantics. Downstream consumers supply exactly-once effects. The publisher retries stable event IDs. No speculative trades, lease reads, cross-market transactions, Byzantine recovery, Multi-Raft scheduler or exchange deployment belong to this release.
+Raft supplies consensus. The application supplies domain rules, deterministic inputs and result semantics. Downstream consumers supply exactly-once effects. The publisher retries stable event IDs. The scope excludes speculative application, lease reads, cross-group transactions, Byzantine recovery and Multi-Raft scheduling.
 
 P0 demonstrates decisions on synthetic histories. Calling the result production-ready would require independent operational qualification, a workload envelope and evidence for real failure domains. No throughput or latency target is established yet.
 

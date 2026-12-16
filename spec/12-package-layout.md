@@ -23,7 +23,7 @@ Keep the live Raft adapter outside rank 0. Start with an integration-test adapte
 | Shared participant records | M2 | Introduce a small executor-free contract crate only if independent implementations need it. Keep the machine independent. |
 | Storage implementation | M2 | Depend on agreed contracts. Never call host policy to decide which messages are safe. |
 | Conformance driver | M2 | Drive participants through test dependencies. Keep production dependencies acyclic. |
-| Reference application | M5 | Consume host semantics. Market rules stay outside the general coordination layer. |
+| Reference application | M5 | Consume host semantics. Domain rules stay in the application. |
 
 Before adding a package, show the second use or isolation requirement, contract ownership, allowed edges and an integration test. Extend the existing xtask check with a failing example for each new enforced edge. Avoid empty crates for future work.
 

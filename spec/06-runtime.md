@@ -10,14 +10,14 @@ The current machine decides eligibility. The proposed host must also account for
 
 ## 6.2 Admission and fairness
 
-Bound each resource in its own units. Count staged bytes, deferred messages, outstanding application work, retained event bytes and snapshot working memory separately. The two-entry application window in P0 is a fixture bound. It says nothing about the bytes needed for a single order with thousands of fills.
+Bound each resource in its own units. Count staged bytes, deferred messages, outstanding application work, retained event bytes and snapshot working memory separately. The two-entry application window in P0 is a fixture bound. It says nothing about the bytes needed for a single command emitting thousands of events.
 
-A blocked operation must leave its unblocking events serviceable. For example, if publishing stalls, admitting a new order can wait. Consumer confirmations and the storage receipts needed for recovery must still run. A restored image can already exceed today's limit. Recover its obligations, refuse discretionary intake and demonstrate a path back under budget. Never discard a pending trade to restore a counter.
+A blocked operation must leave its unblocking events serviceable. For example, if publishing stalls, admitting a new command can wait. Consumer confirmations and the storage receipts needed for recovery must still run. A restored image can already exceed today's limit. Recover its obligations, refuse discretionary intake and demonstrate a path back under budget. Never discard a pending event to restore a counter.
 
 **Proposed experiment.** Saturate one resource at a time and then all together. Restore each dependency without admitting another client request. A pass requires every previously admitted obligation to progress under the stated healthy conditions, bounded additional allocation and continued participation by a healthy quorum. Capture the smallest stalled trace on failure.
 
 ## 6.3 Time and diagnostics
 
-Record logical ticks separately from elapsed wall time and market time. Compare burst, coalesced and bounded catch-up after a stall. Evaluate election churn, time to a valid read and queue recovery. A timeout never proves a failed write.
+Record logical ticks separately from elapsed wall time and application time. Compare burst, coalesced and bounded catch-up after a stall. Evaluate election churn, time to a valid read and queue recovery. A timeout never proves a failed write.
 
-Record the blocked condition, group, incarnation, Ready range, visible and known durable transactions, eligible and observed application, snapshot generation and oldest output gap. Prefer these to a single queue length. An operator should be able to distinguish an unobserved flush from an engine stall without reading customer payloads.
+Record the blocked condition, group, incarnation, Ready range, visible and known durable transactions, eligible and observed application, snapshot generation and oldest output gap. Prefer these to a single queue length. An operator should be able to distinguish an unobserved flush from an application stall without reading customer payloads.

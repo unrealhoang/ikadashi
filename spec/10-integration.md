@@ -6,7 +6,7 @@ The scenarios specify the observable contract a host author should be able to im
 
 On an empty store require explicit bootstrap authority or a join procedure. An empty local directory alone is inadequate authority to create a cluster. On restart recover identity, membership and committed progress from the validated generation. Reject a mismatched group or incompatible format. Block ordinary traffic until the replay barrier is satisfied.
 
-An order gateway supplies market, stable request identity and canonical command. Distinguish refusal before admission, an uncertain outcome after submission, an observed application result and a conflicting retry. Returning success requires recoverable execution. A consumer may still be offline.
+A gateway supplies the replication group, stable request identity and canonical command. Distinguish refusal before admission, an uncertain outcome after submission, an observed application result and a conflicting retry. Returning success requires recoverable execution. A consumer may still be offline.
 
 ## 10.2 Serve reads
 
@@ -22,4 +22,4 @@ A membership request timing out cannot establish that the operation failed. Test
 
 Stop new intake, preserve pending outputs and fence writers before relinquishing ownership. A forced stop invokes [the recovery predicate](07-recovery.md). The next host must show that a delayed receipt or an old snapshot builder cannot advance or replace its state.
 
-Only stabilize a public interface once the [reference history](09-matching-engine.md) runs from a host outside the decision crate. Record which awkward parts were caused by the adapter and which were inherent participant guarantees.
+Only stabilize a public interface once the [reference histories](09-service-histories.md) run from a host outside the decision crate. Record which awkward parts were caused by the adapter and which were inherent participant guarantees.

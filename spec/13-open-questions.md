@@ -22,7 +22,7 @@ These entries are proposals for review. **Due** means a milestone cannot claim t
 
 ## Before M4
 
-**D7 · What is the workload envelope?** Obtain user-selected bounds for order size, fills, output bytes, client retries, outage duration, snapshot size and hardware. Sweep capture plus first mutation, startup above budget and clock stalls. Choose admission, catch-up and observability rules from measured bottlenecks. Do not promise a latency percentile before this decision.
+**D7 · What is the workload envelope?** Obtain user-selected bounds for input size, events per command, output bytes, client retries, outage duration, snapshot size and hardware. Sweep capture plus first mutation, startup above budget and clock stalls. Choose admission, catch-up and observability rules from measured bottlenecks. Do not promise a latency percentile before this decision.
 
 **D8 · What is the verification claim?** Separate safety invariants, progress under fairness and experimental latency. Choose the first unbounded proof target by identifying which remaining assumption carries the greatest risk. A candidate is truthful cumulative persistence across empty batches. Record the abstraction map, proof obligations and reviewer before advertising a proven guarantee.
 

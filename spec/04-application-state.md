@@ -2,17 +2,17 @@
 
 ## 4.1 Identity survives replay
 
-Keep four identities distinct. A request names a logical operation. A committed Raft entry names its placement in history. A market event names one emitted result. An incarnation names a lifetime of local callbacks. Only the last identity changes on every restart.
+Keep four identities distinct. A request names a logical operation. A committed Raft entry names its placement in history. An output event names one emitted result. An incarnation names a lifetime of local callbacks. Only the last identity changes on every restart.
 
-The [fixture](../crates/ikadashi-machine/src/coordination.rs) compares a request number and an output vector. A real client cannot know its future fills. The reference engine must compare canonical command content, retain the original outcome and regenerate the same event IDs from the same committed history. Choose the canonical representation before freezing a disk format.
+The [fixture](../crates/ikadashi-machine/src/coordination.rs) compares a request number and an output vector. A command's outcome may depend on earlier committed inputs. The application must compare canonical command content, retain the original outcome and regenerate the same event IDs from the same committed history. Choose the canonical representation before freezing a disk format.
 
 ## 4.2 Prefixes and observations
 
-Within one generation, observed application cannot exceed actual execution, which cannot exceed submission, which cannot exceed eligible committed work. An execution completing three fills publishes one coherent order-book transition. A later read must see a consistent state satisfying its read barrier.
+Within one generation, observed application cannot exceed actual execution, which cannot exceed submission, which cannot exceed eligible committed work. A command producing several events still exposes one coherent state transition. A later read must see a consistent state satisfying its read barrier.
 
 | History | Client result | Change to the event stream |
 | --- | --- | --- |
-| First execution with two fills | Original result | Two consecutive IDs |
+| First execution with two events | Original result | Two consecutive IDs |
 | Retry with the same identity and content | Same result | None |
 | Identity reused for different content | Conflict | None |
 | Silent command or Raft no-op | Domain result or no client reply | None |
@@ -26,4 +26,4 @@ Retain exact payloads until durable coverage is established. If event 52 is conf
 
 ## 4.4 Expiration
 
-Advance market time through deterministic commands. Replay a boundary where an order expires just before a crossing order, then reverse those two inputs. Each history must reproduce its own outcome independently of machine wall time.
+Represent time-dependent changes with replicated inputs. Replay an expiration immediately before a renewal, then reverse those two inputs. Each history must reproduce its own outcome independently of machine wall time.

@@ -2,7 +2,7 @@
 
 ## 2.1 Current boundary
 
-The [decision machine](../crates/ikadashi-machine/src/coordination.rs) consumes evidence for a single stream and incarnation. Its caller serializes transitions. The [simulation adapter](../crates/ikadashi-sim/tests/support/mod.rs) stands in for the host. Today the engine fixture supplies predetermined outputs and the machine keeps an in-memory image. There is no live consensus driver.
+The [decision machine](../crates/ikadashi-machine/src/coordination.rs) consumes evidence for a single stream and incarnation. Its caller serializes transitions. The [simulation adapter](../crates/ikadashi-sim/tests/support/mod.rs) stands in for the host. Today the application fixture supplies predetermined outputs and the machine keeps an in-memory image. There is no live consensus driver.
 
 ## 2.2 Proposed host responsibilities
 
@@ -12,7 +12,7 @@ The [decision machine](../crates/ikadashi-machine/src/coordination.rs) consumes 
 | Storage | Readable transaction, cumulative durable receipt, valid recovery image | Ordered mutation, physical persistence and writer exclusion |
 | Machine | Eligibility, observed progress and retained obligations | Decide when each effect is allowed |
 | Host | Incarnation, resource reservation and observed handoff | Invoke Raft and participants, account for performed effects, route completions |
-| Engine | Ordered result and immutable cut | Execute deterministic commands and expose consistent reads |
+| Application | Ordered result and immutable cut | Execute deterministic commands and expose consistent reads |
 | Transport | Admission, failure and snapshot-transfer outcome | Bound buffering and isolate peers |
 | Publisher and consumer | Event identity, immutable payload and custody evidence | Retry delivery and atomically deduplicate at the effect boundary |
 
@@ -24,4 +24,4 @@ The host may overlap writes, earlier application and unrelated network traffic. 
 
 ## 2.4 Failure units
 
-A client timeout closes a waiter. A leadership loss changes which requests can be admitted. A restart changes the incarnation and invalidates local completion identities. These events are independent. Treating them as a single cancellation would let a timeout discard a committed trade or let a stale writer replace a recovery image.
+A client timeout closes a waiter. A leadership loss changes which requests can be admitted. A restart changes the incarnation and invalidates local completion identities. These events are independent. Treating them as a single cancellation would let a timeout discard a committed result or let a stale writer replace a recovery image.

@@ -13,7 +13,7 @@ Reference interfaces are [RawNode](https://github.com/tikv/raft-rs/blob/v0.7.0/s
 | Advance application | Contiguous observed application or valid snapshot installation | Submission alone moves the applied position |
 | Resume protocol input | Outstanding Ready returned, recovery and installation barriers satisfied | A proposal enters during an exclusive interval |
 
-Use Raft-delivered committed entries. Account for additional work returned by the chosen advancement path, including LightReady where applicable. Recheck for newly enabled work after persistence, application and configuration changes. A no-op advances application without consuming a market event number.
+Use Raft-delivered committed entries. Account for additional work returned by the chosen advancement path, including LightReady where applicable. Recheck for newly enabled work after persistence, application and configuration changes. A no-op advances application without consuming an output event number.
 
 ## 3.2 First experiment · a real follower
 
