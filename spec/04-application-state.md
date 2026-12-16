@@ -26,4 +26,4 @@ Retain exact payloads until durable coverage is established. If event 52 is conf
 
 ## 4.4 Expiration
 
-Represent time-dependent changes with replicated inputs. Replay an expiration immediately before a renewal, then reverse those two inputs. Each history must reproduce its own outcome independently of machine wall time.
+As in the [keyspace example](09-service-histories.md), represent time-dependent changes with replicated inputs. Replay an expiration immediately before a renewal, then reverse those two inputs. Each history must reproduce its own outcome independently of machine wall time.

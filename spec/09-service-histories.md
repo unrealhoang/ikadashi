@@ -17,16 +17,33 @@ Run both histories. Drop the winning reply, take a snapshot after C, compact, fa
 
 The negative control swaps the first two commands on one replica. A final-value check misses the fault. The reply history and the prefix before C must catch it. A host that requires a publisher receipt before resolving these silent commands also fails.
 
-## 9.3 Exercise output recovery on the same host
+## 9.3 A Redis-like in-memory data structure server
 
-Use a second deterministic transition that updates two keys and emits one event per changed key in canonical key order. Begin with an empty map.
+Place a keyspace in one Raft group. The service implements list operations. The host sees opaque commands and results. This fixture defines its own command semantics and optional change feed. It makes no wire protocol or command compatibility claim.
 
-1. Request X sets a to 1 and b to 2. Expect events 1 and 2. Drop X's reply and the receipt for the consumer's durable effect 1.
-2. Take a cut while 2 still needs delivery. Compact and fail over. Retry X. Expect the original reply, stable payloads and no new event IDs.
-3. Redeliver 1 and deliver 2. Each downstream effect must occur exactly once. In a separate schedule confirm 2 first and verify that coverage cannot skip 1.
-4. Set b to 2 again under a fresh ID. This unchanged value emits nothing. Change b to 3 and expect event 3.
+Start with two lists, **ready = [a, b]** and **processing = []**. X moves the head of ready to the tail of processing atomically. Y removes the head of ready and returns it. Both clients submit concurrently.
 
-Compare logical payloads by ID and count downstream effects. Duplicate or reordered delivery attempts are legal. The host must pass both examples without inspecting key names or interpreting command payloads.
+| Committed order | Reply X | Reply Y | Final ready | Final processing |
+| --- | --- | --- | --- | --- |
+| X, Y | a | b | [] | [a] |
+| Y, X | b | a | [] | [b] |
+
+Both keys must share the same ordered history. A read satisfying a barrier after X sees the complete move or a later state. No reader can see the removal without the corresponding insertion. A move across independent groups would require a different coordination contract.
+
+### Recovery with a change feed
+
+Use the X-first history. Emit one change per modified list, source first. These are fixture events. A service with no feed can execute the same commands.
+
+1. X emits event 1 (remove a from ready) and event 2 (append a to processing). Lose the reply and the receipt for the consumer's durable effect 1.
+2. Capture the state after X, compact and fail over while event 2 still requires delivery. Retry X with its original request ID. Require reply a, ready = [b], processing = [a] and no new event IDs. Executing X twice would move b.
+3. Redeliver 1 and deliver 2. Check one durable effect per ID. In a separate schedule confirm 2 first and verify that coverage cannot skip 1.
+4. Apply Y. It returns b and emits event 3. Another removal on the empty list returns an empty result and consumes no ID.
+
+Compare logical payloads by ID and count downstream effects. Duplicate or reordered delivery attempts are legal. Both examples must work without the coordinator interpreting key names, data types or commands.
+
+### Expiry and other implicit mutations
+
+A key's expiration can change a command result. Replicate the expiration decision or a deterministic logical time input. Test expiration before a renewal and the opposite order, then replay both under different local clocks. Apply the same rule to memory-pressure eviction when it changes logical state. A local cache may drop reconstructible data without changing that state.
 
 ## 9.4 Why the matching example matters
 

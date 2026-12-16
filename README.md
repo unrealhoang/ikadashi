@@ -2,7 +2,7 @@
 
 Ikadashi is a [raft-rs](https://github.com/tikv/raft-rs) runtime project for **in-memory services that require a total order over their inputs**. Each replica applies the same committed sequence within a Raft group and can reconstruct its state from a snapshot and log.
 
-A matching engine motivated the [ME-1 timing contracts](docs/ME-1-runtime-contracts.md). Any deterministic service meeting those contracts can use the same design. The [service histories](spec/09-service-histories.md) show how to test a service with only client replies and one that also publishes events.
+A matching engine motivated the [ME-1 timing contracts](docs/ME-1-runtime-contracts.md). Any deterministic service meeting those contracts can use the same design. The [service histories](spec/09-service-histories.md) show how to test a service with only client replies and a Redis-like data structure server with an optional change feed.
 
 The [P0 review](docs/p0-review.md) maps coordination decisions to behavioral tests and bounded models. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/ready-prefix-review.md).
 

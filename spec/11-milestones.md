@@ -59,6 +59,6 @@ Extend the model with finite queues and fairness for enabled completion paths. W
 
 **Question.** Can another host author reproduce the advertised guarantees from a clean checkout?
 
-Run the [service histories](09-service-histories.md) through the same host. Exercise a reply-only register and a service with durable downstream effects without changing the coordinator. Document startup, retry, recovery, shutdown, upgrade compatibility and unsupported deployment conditions. Review the smallest interface used across that boundary.
+Run the [service histories](09-service-histories.md) through the same host. Exercise a reply-only register and a Redis-like list service with a durable downstream consumer without changing the coordinator. Document startup, retry, recovery, shutdown, upgrade compatibility and unsupported deployment conditions. Review the smallest interface used across that boundary.
 
 **Exit.** A clean run executes both histories across compaction, restart and failover, with a lost consumer acknowledgement in the event-producing case. Compare applied prefixes, replies, logical events by ID and consumer effects against a serial oracle. Swapping concurrent inputs on one replica must be detected even when the final state matches. Attach all earlier gate results, the compatibility decision and a claim-by-claim evidence summary. Packaging and publishing remain separate approvals.

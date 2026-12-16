@@ -2,7 +2,7 @@
 
 ## 1.1 One complete input order per replication group
 
-Ikadashi is a Rust runtime for deterministic in-memory services whose state depends on the order of inputs. A reservation service, a replicated scheduler and a matching engine can all use the same runtime when their participants satisfy [ME-1](../docs/ME-1-runtime-contracts.md).
+Ikadashi is a Rust runtime for deterministic in-memory services whose state depends on the order of inputs. A Redis-like data structure server, a replicated scheduler and a matching engine can all use the same runtime when their participants satisfy [ME-1](../docs/ME-1-runtime-contracts.md).
 
 For each group, Raft chooses a total order for committed inputs. Every replica applies a prefix of that order. Given the same starting state and prefix, replicas must agree on logical state, request outcomes and any generated events. Concurrent submissions may be ordered either way. Network arrival times do not define the sequence. Separate groups have independent histories.
 
