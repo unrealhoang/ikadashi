@@ -1,5 +1,6 @@
 use ikadashi_machine::{Command, Coordinator, Image, Outcome, WriteId};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 pub(super) fn fill() -> Command {
     Command {
@@ -29,7 +30,7 @@ pub(super) struct Sim {
     durable: u64,
     origin: u64,
     base: u64,
-    image: Image,
+    image: Arc<Image>,
     actual: u64,
     effects: BTreeMap<u64, u64>,
 }
@@ -37,19 +38,22 @@ pub(super) struct Sim {
 impl Sim {
     pub(super) fn new() -> Self {
         Self {
-            node: Coordinator::recover(1, Image::default(), 0, 2),
+            node: Coordinator::recover(1, Arc::default(), 0, 2),
             epoch: 1,
             log: vec![],
             durable: 0,
             origin: 0,
             base: 0,
-            image: Image::default(),
+            image: Arc::default(),
             actual: 0,
             effects: BTreeMap::new(),
         }
     }
     pub(super) fn acquire(&mut self, capacity: bool) -> bool {
         self.node.acquire(Some(2), capacity)
+    }
+    pub(super) fn immediate(&self) -> Option<u64> {
+        self.node.immediate().map(|r| r.0)
     }
     pub(super) fn may_step(&self) -> bool {
         self.node.can_step()
@@ -111,10 +115,10 @@ impl Sim {
             outputs: vec![999],
         }) == Outcome::Conflict
     }
-    pub(super) fn capture(&self) -> Image {
+    pub(super) fn capture(&self) -> Arc<Image> {
         self.node.capture()
     }
-    pub(super) fn persist(&mut self, image: Image) {
+    pub(super) fn persist(&mut self, image: Arc<Image>) {
         assert!(self.node.snapshot_durable(self.epoch, &image));
         self.image = image;
     }
@@ -130,7 +134,7 @@ impl Sim {
     pub(super) fn log_len(&self) -> usize {
         self.log.len()
     }
-    pub(super) fn fence(&mut self, image: Image) {
+    pub(super) fn fence(&mut self, image: Arc<Image>) {
         assert!(self.node.fence(image));
     }
     pub(super) fn can_install(&self) -> bool {

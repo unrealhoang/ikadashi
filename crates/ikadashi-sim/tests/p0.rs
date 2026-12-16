@@ -8,6 +8,8 @@ fn release_requires_visibility_and_deferred_work_waits_for_evidence() {
     assert!(!s.acquire(false));
     assert!(s.acquire(true));
     assert!(!s.may_step());
+    assert_eq!(s.immediate(), Some(1));
+    assert_eq!(s.persisted(), 0);
     assert!(!s.acquire(true));
     assert!(!s.release());
     assert!(!s.stage(false, fill()));

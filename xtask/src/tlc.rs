@@ -59,6 +59,8 @@ fn suite(work: &Path) -> io::Result<()> {
         ("Publication", "Unsafe", Some("Recoverable")),
         ("ReadyPrefix", "EarlyRelease", Some("PrefixSafe")),
         ("Publication", "RepeatEffect", Some("AtMostOnce")),
+        ("Replacement", "Replacement", None),
+        ("Replacement", "ByIndex", Some("Truthful")),
         ("Composition", "Composition", None),
         ("Composition", "Volatile", Some("Ordered")),
         ("Composition", "Stale", Some("Ordered")),

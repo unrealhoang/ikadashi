@@ -2,6 +2,7 @@
 //! evidence, including certified committed cuts and fenced recovery generations.
 use super::{ReadyId, ReadyPrefix, WriteId};
 use alloc::collections::{BTreeMap, BTreeSet, VecDeque};
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 /// Fixture command. The input specifies all deterministic event payloads.
@@ -72,10 +73,10 @@ pub struct Coordinator {
     commits: VecDeque<(u64, u64)>,
     eligible: u64,
     submitted: u64,
-    state: Image,
+    state: Arc<Image>,
     receipts: BTreeSet<u64>,
     stable: u64,
-    installing: Option<Image>,
+    installing: Option<Arc<Image>>,
     capacity: usize,
     reservations: VecDeque<(u64, usize)>,
     replay: u64,
@@ -83,7 +84,7 @@ pub struct Coordinator {
 impl Coordinator {
     /// Start after physical writer fencing and validation of the durable
     /// snapshot and committed suffix. Write IDs restart at one for new writes.
-    pub fn recover(epoch: u64, image: Image, committed: u64, capacity: usize) -> Self {
+    pub fn recover(epoch: u64, image: Arc<Image>, committed: u64, capacity: usize) -> Self {
         assert!(image.index <= committed);
         Self {
             epoch,
@@ -104,7 +105,12 @@ impl Coordinator {
             replay: committed,
         }
     }
-    /// Ordinary Raft mutations and immediate message processing outside Ready.
+    /// Raft-classified immediate messages may leave while this batch is held.
+    pub fn immediate(&self) -> Option<ReadyId> {
+        self.batch.as_ref().map(|_| ReadyId(self.ready + 1))
+    }
+
+    /// Ordinary Raft mutations outside Ready and recovery.
     pub fn can_step(&self) -> bool {
         self.batch.is_none() && self.installing.is_none() && self.applied() >= self.replay
     }
@@ -203,7 +209,7 @@ impl Coordinator {
             return;
         }
         for c in entries {
-            self.state.apply(c);
+            Arc::make_mut(&mut self.state).apply(c);
         }
         while self
             .reservations
@@ -235,12 +241,13 @@ impl Coordinator {
             self.receipts.insert(id);
         }
         while self.receipts.remove(&(self.state.covered + 1)) {
-            self.state.covered += 1;
-            self.state.pending.remove(&self.state.covered);
+            let state = Arc::make_mut(&mut self.state);
+            state.covered += 1;
+            state.pending.remove(&state.covered);
         }
     }
     /// Freeze a consistent observed cut.
-    pub fn capture(&self) -> Image {
+    pub fn capture(&self) -> Arc<Image> {
         self.state.clone()
     }
     /// Host validated and atomically persisted this local capture.
@@ -256,7 +263,7 @@ impl Coordinator {
         self.stable
     }
     /// Begin exclusive drain with a certified image from this stream.
-    pub fn fence(&mut self, image: Image) -> bool {
+    pub fn fence(&mut self, image: Arc<Image>) -> bool {
         if !self.can_step() || self.known != self.visible {
             return false;
         }
@@ -273,7 +280,7 @@ impl Coordinator {
     }
     /// Return the cut for atomic publication, remaining fenced until recover.
     /// An obsolete candidate is discarded once all preceding work drains.
-    pub fn finish_drain(&mut self) -> Option<Image> {
+    pub fn finish_drain(&mut self) -> Option<Arc<Image>> {
         if self.submitted != self.applied() {
             return None;
         }
