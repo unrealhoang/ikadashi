@@ -186,3 +186,23 @@ impl Sim {
         self.effects.iter().map(|(&k, &v)| (k, v)).collect()
     }
 }
+
+// Two transactions at Raft index 1. Only the replacement is committed.
+// Keep the transaction number independent of the unchanged log index.
+pub(super) fn replace_suffix(a: Command, b: Command) -> (Option<Vec<u64>>, Option<Vec<u64>>) {
+    let mut s = Sim::new();
+    assert!(s.node.acquire(Some(0), true));
+    assert!(s.stage(true, a.clone()));
+    assert!(s.node.release(0));
+    s.node.persist(1, WriteId(1));
+    assert!(!s.submit(1));
+    assert!(s.node.acquire(Some(b.outputs.len()), true));
+    s.log[0] = b.clone();
+    assert!(s.node.visible(1, WriteId(2)));
+    assert!(s.node.release(1));
+    s.node.persist(1, WriteId(1));
+    assert!(!s.submit(1));
+    s.node.persist(1, WriteId(2));
+    s.drain();
+    (s.answer(a), s.answer(b))
+}

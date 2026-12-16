@@ -3,7 +3,7 @@ EXTENDS Naturals
 
 \* ME-1 P1-P3. Two committed commands emit [1,2] and [] respectively.
 \* Event IDs stand for immutable payloads. One durable consumer.
-CONSTANT Unsafe
+CONSTANTS Unsafe, RepeatEffect
 Events == 1..2
 VARIABLES applied, snapshot, logPresent, cache, flight, effects, ack, epoch
 vars == <<applied, snapshot, logPresent, cache, flight, effects, ack, epoch>>
@@ -33,7 +33,7 @@ Consume(i) ==
     /\ i \in flight
     /\ flight' = flight \ {i}
     \* Durable deduplication and the effect are one downstream transaction.
-    /\ effects' = [effects EXCEPT ![i] = IF @ = 0 THEN @ + 1 ELSE @]
+    /\ effects' = [effects EXCEPT ![i] = IF @ = 0 \/ RepeatEffect THEN @ + 1 ELSE @]
     /\ UNCHANGED <<applied, snapshot, logPresent, cache, ack, epoch>>
 
 Confirm(i) ==

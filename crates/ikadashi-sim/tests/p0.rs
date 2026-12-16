@@ -168,3 +168,42 @@ fn failover_at_each_cut_preserves_results_ids_and_downstream_effects() {
         assert_eq!(s.send(3), Some(33));
     }
 }
+
+#[test]
+fn replacing_a_durable_uncommitted_suffix_does_not_complete_its_request() {
+    let (old, replacement) = replace_suffix(fill(), silent());
+    assert_eq!(old, None);
+    assert_eq!(replacement, Some(vec![]));
+}
+
+#[test]
+fn drain_blocks_otherwise_eligible_work_and_reopens_on_rejection() {
+    let mut leader = Sim::new();
+    leader.commit_and_apply(fill());
+    let mut s = Sim::new();
+    s.write(fill());
+    s.write(silent());
+    s.flush();
+    s.notify();
+    assert!(s.submit(1));
+    s.fence(leader.capture());
+    assert!(!s.submit(2));
+    s.execute();
+    s.complete();
+    assert!(!s.install());
+    assert!(s.submit(2));
+}
+
+#[test]
+fn replay_loses_volatile_receipts_but_retains_durable_effects() {
+    let mut s = Sim::new();
+    s.commit_and_apply(fill());
+    s.deliver(1);
+    s.confirm(1);
+    s.restart();
+    assert!(!s.may_step());
+    s.drain();
+    s.deliver(1);
+    s.deliver(2);
+    assert_eq!(s.effects(), [(1, 11), (2, 22)]);
+}
