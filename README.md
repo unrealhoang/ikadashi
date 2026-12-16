@@ -1,8 +1,23 @@
 # Ikadashi · 筏師
 
-Raft operator for [raft-rs](https://github.com/tikv/raft-rs). Ikadashi coordinates storage, transport, application and publication under a fixed set of timing contracts.
+Ikadashi is a [raft-rs](https://github.com/tikv/raft-rs) runtime project for **in-memory services that require a total order over their inputs**. Each replica applies the same committed sequence within a Raft group and can reconstruct its state from a snapshot and log.
 
-The first contract set, [ME-1](docs/ME-1-runtime-contracts.md), covers a replicated matching engine for one market. The [P0 review](docs/p0-review.md) maps coordination decisions to behavioral tests and bounded models. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/ready-prefix-review.md).
+A matching engine motivated the [ME-1 timing contracts](docs/ME-1-runtime-contracts.md). Any deterministic service meeting those contracts can use the same design. The [service histories](spec/09-service-histories.md) show how to test a service with only client replies and a Redis-like data structure server with an optional change feed.
+
+The [P0 review](docs/p0-review.md) maps coordination decisions to behavioral tests and bounded models. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/ready-prefix-review.md).
+
+## Project plan
+
+[Read the numbered specification](spec/00-README.md) for the design, the verification strategy and the proposed delivery gates. P0 is the merged synthetic baseline. The next proposed experiment drives a real Raft follower while its storage flush is delayed.
+
+| Start here | Purpose |
+| --- | --- |
+| [Milestones](spec/11-milestones.md) | Scope, dependencies and pass/fail criteria from M0 to M5 |
+| [Raft boundary](spec/03-raft-boundary.md) | First live integration experiment |
+| [Testing](spec/08-testing.md) | Evidence and limits of each verification claim |
+| [Package layout](spec/12-package-layout.md) | Current and proposed dependency rules |
+| [Open questions](spec/13-open-questions.md) | Decisions due at each gate |
+| [RFCs](rfcs/README.md) | Record changes to durable decisions |
 
 ## Run the checks
 
@@ -18,7 +33,7 @@ Run `cargo xtask ci` to reproduce CI locally. The [workspace task runner](xtask/
 ## Rust workspace
 
 - [ikadashi-machine](crates/ikadashi-machine/src/coordination.rs) is a dependency-free, no_std decision layer using alloc. One coordinator represents one stream and incarnation.
-- [ikadashi-sim](crates/ikadashi-sim/tests/p0.rs) drives synthetic storage, engine and downstream participants. The [Ready oracle](crates/ikadashi-sim/tests/ready_prefix.rs) also compares eligible prefixes to full histories.
+- [ikadashi-sim](crates/ikadashi-sim/tests/p0.rs) drives synthetic storage, application and downstream participants. The [Ready oracle](crates/ikadashi-sim/tests/ready_prefix.rs) also compares eligible prefixes to full histories.
 
 The host owns actual raft-rs calls, message handoff, admission evidence, physical writer fencing and durable I/O.
 
@@ -29,7 +44,7 @@ The first run downloads the pinned TLA+ tools release into `.tools/`. The runner
 | Model | What TLC checks | Negative control |
 | --- | --- | --- |
 | [ReadyPrefix](spec/me1/ReadyPrefix.tla) | Raft acknowledgements and deferred messages respect observed durability. Work eventually drains. | SkipEmpty acknowledges Ready 2 while Ready 1 is still unflushed. EarlyRelease advances before visibility. |
-| [Publication](spec/me1/Publication.tla) | Event payloads remain recoverable until consumed. Each effect occurs once under fair delivery. | Unsafe compacts after snapshot capture while both trade payloads are still needed. RepeatEffect repeats an effect. |
+| [Publication](spec/me1/Publication.tla) | Event payloads remain recoverable until consumed. Each effect occurs once under fair delivery. | Unsafe compacts after snapshot capture while both event payloads are still needed. RepeatEffect repeats an effect. |
 | [Replacement](spec/me1/Replacement.tla) | A replaced request cannot receive the committed result. | ByIndex answers the displaced request. |
 | [Composition](spec/me1/Composition.tla) | Durability, execution, output recovery and snapshot transitions compose across restart. | Volatile, Stale, Gap, BookOnly, Reset and Rollback weaken individual rules. |
 

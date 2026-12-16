@@ -26,3 +26,7 @@ Present the result and open observations to the user. The user reviews, acknowle
 ## Repository automation
 
 Run `cargo xtask ci` before submitting a change. Add repository tasks to the dependency-free [xtask crate](xtask/src/main.rs) and keep CI on the same commands contributors run locally. See [the command list](README.md#run-the-checks) for focused checks.
+
+## Planning and decisions
+
+Use the [project plan](spec/00-README.md) to locate the relevant contract, [acceptance gate](spec/11-milestones.md) and [open question](spec/13-open-questions.md). Record evidence and bounds with any claim that a gate has passed. Use the [RFC template](rfcs/0000-template.md) for lasting changes described in [the decision process](rfcs/README.md).
