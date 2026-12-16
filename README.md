@@ -4,6 +4,19 @@ Raft operator for [raft-rs](https://github.com/tikv/raft-rs). Ikadashi coordinat
 
 The first contract set, [ME-1](docs/ME-1-runtime-contracts.md), covers a replicated matching engine for one market. The [P0 review](docs/p0-review.md) maps coordination decisions to behavioral tests and bounded models. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/ready-prefix-review.md).
 
+## Project plan
+
+[Read the numbered specification](spec/00-README.md) for the design, the verification strategy and the proposed delivery gates. P0 is the merged synthetic baseline. The next proposed experiment drives a real Raft follower while its storage flush is delayed.
+
+| Start here | Purpose |
+| --- | --- |
+| [Milestones](spec/11-milestones.md) | Scope, dependencies and pass/fail criteria from M0 to M5 |
+| [Raft boundary](spec/03-raft-boundary.md) | First live integration experiment |
+| [Testing](spec/08-testing.md) | Evidence and limits of each verification claim |
+| [Package layout](spec/12-package-layout.md) | Current and proposed dependency rules |
+| [Open questions](spec/13-open-questions.md) | Decisions due at each gate |
+| [RFCs](rfcs/README.md) | Record changes to durable decisions |
+
 ## Run the checks
 
 Run `cargo xtask ci` to reproduce CI locally. The [workspace task runner](xtask/src/main.rs) uses Rust 1.85 or later, rustfmt and Clippy. The TLC checks also use Java 21, curl and sha256sum.
