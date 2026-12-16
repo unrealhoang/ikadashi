@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo fmt --all -- --check
+# Keep the decision layer free of normal and build dependencies.
+deps=$(cargo tree --locked -p ikadashi-machine --edges normal,build --prefix depth --target all)
+if [[ "$deps" == *$'\n'* ]]; then
+  echo "ikadashi-machine must remain dependency-free" >&2
+  echo "$deps" >&2
+  exit 1
+fi
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace

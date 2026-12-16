@@ -2,9 +2,16 @@
 
 Raft operator for [raft-rs](https://github.com/tikv/raft-rs). Ikadashi coordinates storage, transport, application and publication under a fixed set of timing contracts.
 
-The first contract set, [ME-1](docs/ME-1-runtime-contracts.md), covers a replicated matching engine for one market. This repository currently contains the contracts and two executable TLA+ models. The Rust runtime is still open.
+The first contract set, [ME-1](docs/ME-1-runtime-contracts.md), covers a replicated matching engine for one market. The first Rust decision follows the ReadyPrefix model. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/ready-prefix-review.md).
 
 ## Run the checks
+
+Run `./scripts/check-rust` with Rust 1.85 or later, rustfmt and Clippy. This checks formatting, the dependency boundary, lints and integration tests. For tests alone run `cargo test --workspace --locked`.
+
+- [ikadashi-machine](crates/ikadashi-machine/src/lib.rs) is a dependency-free, no_std crate. Given released Ready batches and observed storage receipts, it identifies the highest Ready safe for acknowledgement and deferred sends.
+- [ikadashi-sim](crates/ikadashi-sim/tests/ready_prefix.rs) drives the machine from a separate test crate. It compares observable eligibility against a full-history oracle. The machine never depends on the simulator.
+
+This boundary is internal. A future caller owns actual raft-rs calls, message handoff and incarnation fencing.
 
 On Linux with Bash, Java 21, curl and sha256sum, run from the repository root.
 
