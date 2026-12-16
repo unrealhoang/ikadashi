@@ -15,6 +15,7 @@ const HELP: &str = "cargo xtask <ci|rust|layers|tlc>
   tlc      Check ME-1 models and their negative controls";
 
 fn main() -> ExitCode {
+    println!("BEGIN_LOCK\\n{}END_LOCK", std::fs::read_to_string("Cargo.lock").unwrap());
     let args: Vec<_> = env::args().skip(1).collect();
     let [task] = &args[..] else {
         eprintln!("{HELP}");
