@@ -21,6 +21,8 @@ A gate closes when its experiment is reproducible on a named revision and the us
 
 ## M1 · Put a real RawNode behind the tests
 
+[M1 experiment, trace and D1/D2 findings](../docs/m1-review.md) · pending review
+
 **Question.** Can the host obtain all the evidence the machine assumes while continuing to drive Raft?
 
 1. Record a follower append with synchronous visibility and withheld durability using [the boundary experiment](03-raft-boundary.md). Exercise empty batches synthetically if needed. Compare early sends and cumulative acknowledgements with the existing oracle.
