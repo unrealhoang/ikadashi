@@ -57,6 +57,17 @@ fn suite(work: &Path) -> io::Result<()> {
         ("ReadyPrefix", "SkipEmpty", Some("PrefixSafe")),
         ("Publication", "Publication", None),
         ("Publication", "Unsafe", Some("Recoverable")),
+        ("ReadyPrefix", "EarlyRelease", Some("PrefixSafe")),
+        ("Publication", "RepeatEffect", Some("AtMostOnce")),
+        ("Replacement", "Replacement", None),
+        ("Replacement", "ByIndex", Some("Truthful")),
+        ("Composition", "Composition", None),
+        ("Composition", "Volatile", Some("Ordered")),
+        ("Composition", "Stale", Some("Ordered")),
+        ("Composition", "Gap", Some("Sequential")),
+        ("Composition", "BookOnly", Some("Recoverable")),
+        ("Composition", "Reset", Some("Sequential")),
+        ("Composition", "Rollback", Some("Recoverable")),
     ] {
         println!("Checking {model} with {config}.cfg");
         let output = Command::new("java")

@@ -53,3 +53,6 @@ impl ReadyPrefix {
         self.eligible
     }
 }
+
+mod coordination;
+pub use coordination::{Command, Coordinator, Image, Outcome};
