@@ -1,17 +1,9 @@
-name: ME-1 model checks
+name: Ikadashi checks
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  tlc:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: PATH="$JAVA_HOME_21_X64/bin:$PATH" ./scripts/check
-  rust:
+  ci:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -19,6 +11,6 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.85.0 --profile minimal --component rustfmt,clippy
-      - run: ./scripts/check-rust
+      - run: PATH="$JAVA_HOME_21_X64/bin:$PATH" cargo xtask ci
         env:
           RUSTUP_TOOLCHAIN: 1.85.0

@@ -22,3 +22,7 @@ Make the test pass and keep existing checks green. As other problems occur to yo
 ## 4. Review before widening scope
 
 Present the result and open observations to the user. The user reviews, acknowledges and prioritizes the problems. For each selected problem, ask how it changes the shape of the solution and whether an earlier interface decision still holds. Begin the next cycle with a test or an experiment. Recording a concern does not assign it a priority.
+
+## Repository automation
+
+Run `cargo xtask ci` before submitting a change. Add repository tasks to the dependency-free [xtask crate](xtask/src/main.rs) and keep CI on the same commands contributors run locally. See [the command list](README.md#run-the-checks) for focused checks.
