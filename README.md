@@ -1,2 +1,32 @@
-# ikadashi
-Raft operator
+# Ikadashi · 筏師
+
+Raft operator for [raft-rs](https://github.com/tikv/raft-rs). Ikadashi coordinates storage, transport, application and publication under a fixed set of timing contracts.
+
+The first contract set, [ME-1](docs/ME-1-runtime-contracts.md), covers a replicated matching engine for one market. This repository currently contains the contracts and two executable TLA+ models. The Rust runtime is still open.
+
+## Run the checks
+
+On Linux with Bash, Java 21, curl and sha256sum, run from the repository root.
+
+```sh
+./scripts/check
+```
+
+The first run downloads the pinned TLA+ tools release into `.tools/`. The runner checks its SHA-256 digest and runs TLC in a temporary directory. Each model has a positive configuration and a deliberately broken one. The runner requires the specific expected invariant violation for each broken configuration.
+
+| Model | What TLC checks | Negative control |
+| --- | --- | --- |
+| [ReadyPrefix](spec/me1/ReadyPrefix.tla) | Raft acknowledgements and deferred messages respect observed durability. Work eventually drains. | SkipEmpty acknowledges Ready 2 while Ready 1 is still unflushed. |
+| [Publication](spec/me1/Publication.tla) | Event payloads remain recoverable until consumed. Each effect occurs once under fair delivery. | Unsafe compacts after snapshot capture while both trade payloads are still needed. |
+
+## Model boundaries
+
+**ReadyPrefix** abstracts one RawNode lifetime with three Ready batches. Their write counts are 1, 0 and 1. Submission, visibility and release form one transition. Flushing and learning about a flush are independent. Each batch has one deferred message. The model permits cumulative notifications and assumes weak fairness of all five actions for progress.
+
+**Publication** starts with two committed commands. They emit two events and zero events respectively. IDs stand for immutable payloads. One consumer atomically deduplicates and applies each effect. The publisher can resend before confirmation, and events can arrive out of order. One optional failover drops volatile messages and reconstructs pending outputs from retained history. This instance uses consumer confirmation as the retention boundary. Snapshot capture represents a complete durable order-book snapshot without event payloads. Liveness assumes weak fairness for application, sending and consumption.
+
+Both models permit terminal stuttering. The configurations disable deadlock reports and use explicit temporal properties for progress. These are bounded checks of separate models. Composition, real storage recovery, membership, snapshot installation and refinement against raft-rs remain open.
+
+## License
+
+[MIT](LICENSE)

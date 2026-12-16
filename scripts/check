@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+jar="$PWD/.tools/tla2tools.jar"
+sha=936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+if [[ ! -f "$jar" ]]; then
+  mkdir -p .tools
+  curl -fsSL --retry 3 https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$tmp/tools"
+  mv "$tmp/tools" "$jar"
+fi
+printf '%s  %s\n' "$sha" "$jar" | sha256sum -c -
+cp spec/me1/*.tla spec/me1/*.cfg "$tmp/"
+cd "$tmp"
+check() {
+  local model=$1 config=$2 invariant=$3 status=0
+  echo "Checking $model with $config.cfg"
+  java -XX:+UseParallelGC -cp "$jar" tlc2.TLC -workers 1 -config "$config.cfg" "$model" >log 2>&1 || status=$?
+  if [[ -z "$invariant" && $status == 0 ]]; then
+    grep 'distinct states found' log | tail -1
+  elif [[ -n "$invariant" && $status == 12 ]] && grep -Fxq "Error: Invariant $invariant is violated." log; then
+    echo "Expected counterexample for $invariant"
+    grep '^State ' log
+  else
+    cat log >&2
+    exit 1
+  fi
+}
+check ReadyPrefix ReadyPrefix ''
+check ReadyPrefix SkipEmpty PrefixSafe
+check Publication Publication ''
+check Publication Unsafe Recoverable
