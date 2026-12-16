@@ -2,15 +2,27 @@
 
 Raft operator for [raft-rs](https://github.com/tikv/raft-rs). Ikadashi coordinates storage, transport, application and publication under a fixed set of timing contracts.
 
-The first contract set, [ME-1](docs/ME-1-runtime-contracts.md), covers a replicated matching engine for one market. This repository currently contains the contracts and two executable TLA+ models. The Rust runtime is still open.
+The first contract set, [ME-1](docs/ME-1-runtime-contracts.md), covers a replicated matching engine for one market. The first Rust decision follows the ReadyPrefix model. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/ready-prefix-review.md).
 
 ## Run the checks
 
-On Linux with Bash, Java 21, curl and sha256sum, run from the repository root.
+Run `cargo xtask ci` to reproduce CI locally. The [workspace task runner](xtask/src/main.rs) uses Rust 1.85 or later, rustfmt and Clippy. The TLC checks also use Java 21, curl and sha256sum.
 
-```sh
-./scripts/check
-```
+| Command | Checks |
+| --- | --- |
+| `cargo xtask ci` | Rust checks followed by TLC |
+| `cargo xtask rust` | Formatting, dependency boundary, Clippy and workspace tests |
+| `cargo xtask layers` | Machine dependency boundary alone |
+| `cargo xtask tlc` | Both ME-1 models and their negative controls |
+
+## Rust workspace
+
+- [ikadashi-machine](crates/ikadashi-machine/src/lib.rs) is a dependency-free, no_std crate. Given released Ready batches and observed storage receipts, it identifies the highest Ready safe for acknowledgement and deferred sends.
+- [ikadashi-sim](crates/ikadashi-sim/tests/ready_prefix.rs) drives the machine from a separate test crate. It compares observable eligibility against a full-history oracle. The machine never depends on the simulator.
+
+This boundary is internal. A future caller owns actual raft-rs calls, message handoff and incarnation fencing.
+
+## Model checks
 
 The first run downloads the pinned TLA+ tools release into `.tools/`. The runner checks its SHA-256 digest and runs TLC in a temporary directory. Each model has a positive configuration and a deliberately broken one. The runner requires the specific expected invariant violation for each broken configuration.
 
