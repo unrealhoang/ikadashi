@@ -1,0 +1,13 @@
+name: ME-1 model checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tlc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: PATH="$JAVA_HOME_21_X64/bin:$PATH" ./scripts/check
