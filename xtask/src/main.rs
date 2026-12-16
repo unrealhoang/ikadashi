@@ -15,9 +15,6 @@ const HELP: &str = "cargo xtask <ci|rust|layers|tlc>
   tlc      Check ME-1 models and their negative controls";
 
 fn main() -> ExitCode {
-    run(cargo().args(["fmt","--all"])).unwrap();
-    println!("BEGIN_SOURCE\n{}END_SOURCE",std::fs::read_to_string("crates/ikadashi-sim/tests/m1.rs").unwrap());
-    run(cargo().args(["test","--locked","-p","ikadashi-sim","--test","m1","--","--nocapture","--test-threads=1"])).unwrap();
     let args: Vec<_> = env::args().skip(1).collect();
     let [task] = &args[..] else {
         eprintln!("{HELP}");

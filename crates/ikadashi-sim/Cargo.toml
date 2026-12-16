@@ -12,5 +12,3 @@ workspace = true
 
 [dev-dependencies]
 ikadashi-machine.workspace = true
-raft = { version = "=0.7.0", default-features = false, features = ["protobuf-codec"] }
-slog = "2"
