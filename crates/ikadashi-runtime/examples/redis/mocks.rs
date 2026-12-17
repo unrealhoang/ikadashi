@@ -71,7 +71,11 @@ impl<C: Clone> Consensus<C> for Leader<C> {
     fn propose(&mut self, r: Request<C>) {
         self.queue.push_back(r);
     }
-    fn tick(&mut self) {}
+    // This fixed leader has no elections or heartbeat timer.
+    fn poll_timeout(&self) -> Option<Instant> {
+        None
+    }
+    fn handle_timeout(&mut self, _: Instant) {}
     fn receive(&mut self, _: Message) {}
     fn read_index(&mut self, b: Barrier) {
         let index = Index(self.base + self.released + self.queue.len() as u64);

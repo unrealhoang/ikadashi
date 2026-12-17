@@ -18,6 +18,8 @@ A blocked operation must leave its unblocking events serviceable. For example, i
 
 ## 6.3 Time and diagnostics
 
+The [experimental host](../docs/participants.md#consensus-deadlines) exposes consensus deadlines through `poll_timeout` and `handle_timeout`. The executor supplies monotonic time and owns wake scheduling. Consensus decides how to service late deadlines.
+
 Record logical ticks separately from elapsed wall time and application time. Compare burst, coalesced and bounded catch-up after a stall. Evaluate election churn, time to a valid read and queue recovery. A timeout never proves a failed write.
 
 Record the blocked condition, group, incarnation, Ready range, visible and known durable transactions, eligible and observed application, snapshot generation and oldest output gap. Prefer these to a single queue length. An operator should be able to distinguish an unobserved flush from an application stall without reading customer payloads.

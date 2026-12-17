@@ -155,8 +155,14 @@ pub trait Consensus<C> {
     fn propose(&mut self, request: Request<C>);
     /// Resolve only after a valid quorum read barrier.
     fn read_index(&mut self, context: Barrier);
-    /// Deliver one logical tick.
-    fn tick(&mut self);
+    /// Earliest absolute deadline on the executor's fixed timeline, or None.
+    /// Polling must be side-effect free. Recompute after any transition.
+    fn poll_timeout(&self) -> Option<crate::Instant>;
+    /// Service a due deadline at the observed time. The runtime checks the
+    /// current deadline first. Decide how to handle missed logical ticks here.
+    /// Consume each elapsed interval at most once and eventually move the
+    /// deadline forward or disarm it. Never read a physical clock here.
+    fn handle_timeout(&mut self, now: crate::Instant);
     /// Receive a peer message.
     fn receive(&mut self, message: Self::Message);
     /// Return one exclusive batch if available.
@@ -167,11 +173,6 @@ pub trait Consensus<C> {
     fn applied(&mut self, proof: Applied);
 }
 
-/// Logical protocol time only. Tick fairly under healthy load.
-pub trait Clock {
-    /// Consume one due tick, if any.
-    fn due(&mut self) -> bool;
-}
 /// T1. Hand off without blocking other peers. Ordinary traffic may be lost.
 pub trait Transport<M> {
     /// Accept or drop one owned message. Snapshot transfers require separate status.

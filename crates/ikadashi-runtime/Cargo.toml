@@ -7,6 +7,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+sans-io-time.workspace = true
 ikadashi-machine.workspace = true
 
 [lints]

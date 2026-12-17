@@ -5,6 +5,8 @@ mod ports;
 use ikadashi_machine::ReadyPrefix;
 pub use ikadashi_machine::{ReadyId, WriteId};
 pub use ports::*;
+/// Absolute time on a caller-defined timeline, shared with the consensus adapter.
+pub use sans_io_time::Instant;
 use std::{
     collections::{BTreeMap, VecDeque},
     sync::mpsc::{self, Receiver, Sender, TryRecvError},
@@ -74,6 +76,7 @@ pub struct Runtime<A: Application, C: Consensus<A::Command>, S, T> {
     tx: Sender<Result<WriteId, Fault>>,
     rx: Receiver<Result<WriteId, Fault>>,
     reads: Vec<Pending<A>>,
+    last_timeout: Option<Instant>,
     stopped: bool,
 }
 
@@ -112,6 +115,7 @@ impl<A: Application, C: Consensus<A::Command>, S: Storage<C::Write>, T: Transpor
             tx,
             rx,
             reads: Vec::new(),
+            last_timeout: None,
             stopped: false,
         }
     }
@@ -153,11 +157,26 @@ impl<A: Application, C: Consensus<A::Command>, S: Storage<C::Write>, T: Transpor
         self.consensus.receive(msg);
         Ok(())
     }
-    /// Supply at most one logical tick.
-    pub fn tick(&mut self, clock: &mut impl Clock) -> Result<(), Fault> {
+    /// Poll after every transition. A stopped host has no deadline.
+    pub fn poll_timeout(&self) -> Option<Instant> {
+        if self.stopped {
+            None
+        } else {
+            self.consensus.poll_timeout()
+        }
+    }
+
+    /// Supply the actual wake time on the same timeline, then drive pending work.
+    /// Ignore backward samples, early wakes and canceled timers. Equal timestamps
+    /// may service a newly armed deadline. The adapter owns catch-up policy.
+    pub fn handle_timeout(&mut self, now: Instant) -> Result<(), Fault> {
         self.live()?;
-        if clock.due() {
-            self.consensus.tick();
+        if self.last_timeout.is_some_and(|last| now < last) {
+            return Ok(());
+        }
+        self.last_timeout = Some(now);
+        if self.poll_timeout().is_some_and(|deadline| deadline <= now) {
+            self.consensus.handle_timeout(now);
         }
         Ok(())
     }
