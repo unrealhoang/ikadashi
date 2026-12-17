@@ -12,3 +12,7 @@ ikadashi-machine.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+raft = { version = "=0.7.0", default-features = false, features = ["protobuf-codec"] }
+slog = "2"

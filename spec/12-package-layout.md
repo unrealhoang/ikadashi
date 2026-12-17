@@ -7,8 +7,8 @@ The [workspace](../Cargo.toml) uses Rust 2024, a shared version, Rust 1.85 as th
 | Location | Role | Current dependencies |
 | --- | --- | --- |
 | [ikadashi-machine](../crates/ikadashi-machine/src/lib.rs) · rank 0 | Deterministic coordination and fixture image | no_std with alloc, no Cargo dependencies |
-| [ikadashi-runtime](../crates/ikadashi-runtime/src/lib.rs) · rank 1 | Experimental participant interfaces and host under [RFC 0001](../rfcs/0001-participant-boundary.md) | Machine and sans-io-time (default features disabled) |
-| [ikadashi-sim](../crates/ikadashi-sim/tests/p0.rs) · rank 1 | Synthetic histories and participant adapters | Machine through a dev-dependency |
+| [ikadashi-runtime](../crates/ikadashi-runtime/src/lib.rs) · rank 1 | Experimental participant interfaces and host under [RFC 0001](../rfcs/0001-participant-boundary.md) | Machine and sans-io-time (default features disabled). Raft and slog for M1.5 tests only |
+| [ikadashi-sim](../crates/ikadashi-sim/tests/p0.rs) · rank 1 | Synthetic histories and participant adapters | Machine, Raft and slog through dev-dependencies |
 | [xtask](../xtask/src/main.rs) · tooling | Formatting, dependency check, tests and TLC | Standard library and external tools |
 | [me1/](me1/) · specification | Executable finite models and controls | TLC, outside the Rust graph |
 

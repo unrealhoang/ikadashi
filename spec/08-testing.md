@@ -2,7 +2,7 @@
 
 ## 8.1 What the baseline supports
 
-Run `cargo xtask ci`. The [P0 review](../docs/p0-review.md) gives exact bounds and the [TLC runner](../xtask/src/tlc.rs) pairs each negative control with its expected invariant. A parser error or an unrelated violation cannot substitute for the expected counterexample.
+Run `cargo xtask ci`. The [P0 review](../docs/reviews/p0-review.md) gives exact bounds and the [TLC runner](../xtask/src/tlc.rs) pairs each negative control with its expected invariant. A parser error or an unrelated violation cannot substitute for the expected counterexample.
 
 | Claim | Existing evidence | Remaining experiment |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Keep schedule choices replayable. A failure report contains the seed or exact hi
 1. Map concrete host events to abstract transitions. Identify internal steps that leave abstract state unchanged. Start with release, durable observation and deferred send.
 2. Check traces against the permitted abstract histories. Where a model permits alternatives, compare observable predicates rather than requiring identical internal transitions.
 3. State an inductive invariant for each claimed unbounded property. Check initialization and preservation under every action, including recovery. Track fairness premises separately.
-4. Report each result as tested, bounded, proved or assumed, with an artifact. An unbounded proof needs a checkable argument and a separate correspondence argument for Rust. Its scope is [D8](13-open-questions.md).
+4. Report each result as tested, bounded, proved or assumed, with an artifact. An unbounded proof needs a checkable argument and a separate correspondence argument for Rust. Its scope is [D8](13-backlog.md#d8).
 
 ## 8.4 Review record
 

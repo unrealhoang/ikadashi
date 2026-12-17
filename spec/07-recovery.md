@@ -19,7 +19,7 @@ Custody evidence may lag. Conservative replay of the same immutable event is saf
 
 Validate identity, integrity and membership before trust. Fence new submissions, drain prior mutations, then recheck freshness. If local progress overtook the cut, reject it and reopen the old generation. Otherwise publish one recoverable generation and restart with fresh local identities. A failed switch must leave a coherent predecessor or successor.
 
-The [Composition model](me1/Composition.tla) retains a committed suffix across installation. The [Rust fixture](../crates/ikadashi-machine/src/coordination.rs) conservatively requires a peer cut covering the eligible commit before journal replacement. A cut below the committed boundary is a discriminating test. The two projections alone cannot establish equivalent behavior. Resolve [D3](13-open-questions.md) before accepting remote images in the live driver.
+The [Composition model](me1/Composition.tla) retains a committed suffix across installation. The [Rust fixture](../crates/ikadashi-machine/src/coordination.rs) conservatively requires a peer cut covering the eligible commit before journal replacement. A cut below the committed boundary is a discriminating test. The two projections alone cannot establish equivalent behavior. Resolve [D3](13-backlog.md#d3) before accepting remote images in the live driver.
 
 ## 7.4 Crash matrix
 

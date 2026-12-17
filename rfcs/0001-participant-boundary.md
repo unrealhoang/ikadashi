@@ -14,8 +14,8 @@ The visibility-as-durability mutation exposed premature sends and early results.
 
 ## Timing experiment
 
-Forwarding every wake to consensus let a canceled timer rearm itself and allowed an older timestamp to rewind a schedule. The host now compares the supplied timestamp to the last sample and current deadline. The tests exercise both failures with synthetic time. The mock policy leaves live Raft catch-up behavior open for review.
+Forwarding every wake to consensus let a canceled timer rearm itself and allowed an older timestamp to rewind a schedule. The host now compares the supplied timestamp to the last sample and current deadline. The tests exercise both failures with synthetic time. Live Raft catch-up after stalls remains open under [D13](../spec/13-backlog.md#d13).
 
 ## Compatibility
 
-No stable Rust API or persisted representation is proposed. The crate is removable without changing ME-1. Review the limitations and open observations in the participant document before committing to a public interface.
+No stable Rust API or persisted representation is proposed. The crate is removable without changing ME-1. Review the [participant observations](../docs/reviews/participants-review.md) and [decision backlog](../spec/13-backlog.md) before committing to a public interface.

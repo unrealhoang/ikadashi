@@ -1,8 +1,10 @@
 # ME-1 P0 review
 
+[Decision backlog](../../spec/13-backlog.md) · [D1](../../spec/13-backlog.md#d1) · [D2](../../spec/13-backlog.md#d2) · [D3](../../spec/13-backlog.md#d3) · [D4](../../spec/13-backlog.md#d4) · [D5](../../spec/13-backlog.md#d5) · [D7](../../spec/13-backlog.md#d7) · [D8](../../spec/13-backlog.md#d8) · [D9](../../spec/13-backlog.md#d9)
+
 ## Question and experiment
 
-Can a coordinator preserve a definitive result and its output obligations when the engine, storage and consumer finish at different times? [ME-1](ME-1-runtime-contracts.md) gives observable answers. We wrote [histories](../crates/ikadashi-sim/tests/p0.rs) first and isolated the call conventions in a [participant adapter](../crates/ikadashi-sim/tests/support/mod.rs). Removing the completion epoch guard made the stale receipt history fail. Restoring it passed.
+Can a coordinator preserve a definitive result and its output obligations when the engine, storage and consumer finish at different times? [ME-1](../ME-1-runtime-contracts.md) gives observable answers. We wrote [histories](../../crates/ikadashi-sim/tests/p0.rs) first and isolated the call conventions in a [participant adapter](../../crates/ikadashi-sim/tests/support/mod.rs). Removing the completion epoch guard made the stale receipt history fail. Restoring it passed.
 
 The first crash sweep exposed an adapter that compacted implicitly on restart. Separating the log base from the write origin lets a crash occur between snapshot persistence and explicit compaction. TLC also caught an inconsistent recovery rule that kept a receipt while rebuilding the full outbox. Composition now loses volatile coverage and preserves the downstream effect. Rust restores coverage as of the durable cut and can resend everything since.
 

@@ -1,27 +1,28 @@
 # 11 · Milestones and acceptance
 
-**Current position.** M0 records the P0 baseline merged in [#3](https://github.com/unrealhoang/ikadashi/pull/3). M1–M5 are proposed delivery milestones. The earlier P1 concerns remain membership and general liveness. M3 targets membership and M4 targets progress. The numbering below tracks delivery dependencies separately from verification priorities.
+**Current position.** M0 records the P0 baseline merged in [#3](https://github.com/unrealhoang/ikadashi/pull/3). M1 has merged experimental evidence. M1.5 connects that experiment to the generic runtime. M2–M5 remain proposed. The earlier P1 concerns remain membership and general liveness. M3 targets membership and M4 targets progress. The numbering below tracks delivery dependencies separately from verification priorities.
 
 | Gate | Deliverable | Requires | Decisions due |
 | --- | --- | --- | --- |
-| M0 · merged | Synthetic decisions and bounded models | ME-1 | [P0 observations](../docs/p0-review.md) carried forward |
-| M1 · proposed next | Real Raft with controlled I/O | M0 | D1, D2 |
-| M2 | Recoverable local replica and snapshot transfer | M1 | D3, D4, D5 |
+| M0 · merged | Synthetic decisions and bounded models | ME-1 | [P0 observations](../docs/reviews/p0-review.md) carried forward |
+| M1 · experiment merged | Real Raft with controlled I/O | M0 | D1, D2 |
+| M1.5 | Three-voter KV through the generic runtime | M1 | D1, D2 evidence |
+| M2 | Recoverable local replica and snapshot transfer | M1.5 | D3, D4, D5 |
 | M3 | Reconfigurable cluster and authoritative reads | M2 | D6 |
 | M4 | Progress under overload and recovery | M3 | D7, D8 |
 | M5 | Service integration and release evidence | M4 | D9, D10 |
 
-[Decision register](13-open-questions.md) · [Verification rules](08-testing.md) · [Dependency boundaries](12-package-layout.md)
+[Decision backlog](13-backlog.md) · [Verification rules](08-testing.md) · [Dependency boundaries](12-package-layout.md)
 
 A gate closes when its experiment is reproducible on a named revision and the user accepts the evidence and limitations. Earlier gates remain regression checks. Independent experiments can run ahead when they inform an expensive decision. A successful experiment alone does not freeze an interface.
 
 ## M0 · Decisions under synthetic participants
 
-**Evidence already merged.** Two Rust integration suites exercise 12 tests. Four finite TLA+ models and eleven negative configurations check selected safety and progress claims. See [P0 review](../docs/p0-review.md) for scope. Reproduce with `cargo xtask ci`. No real storage, transport or consensus execution is implied.
+**Evidence already merged.** Two Rust integration suites exercise 12 tests. Four finite TLA+ models and eleven negative configurations check selected safety and progress claims. See [P0 review](../docs/reviews/p0-review.md) for scope. Reproduce with `cargo xtask ci`. No real storage, transport or consensus execution is implied.
 
 ## M1 · Put a real RawNode behind the tests
 
-[M1 experiment, trace and D1/D2 findings](../docs/m1-review.md) · pending review
+[M1 experiment, trace and D1/D2 findings](../docs/reviews/m1-review.md) · pending review
 
 **Question.** Can the host obtain all the evidence the machine assumes while continuing to drive Raft?
 
@@ -32,6 +33,14 @@ A gate closes when its experiment is reproducible on a named revision and the us
 **Exit.** A replayable run shows a quorum can commit with one isolated follower. In the delayed-flush trial a connected follower withholds any success that depends on unobserved persistence. After healing, all replicas agree on the committed prefix. A replaced request never receives its successor's result. Deliberately releasing one deferred response early fails the test. Include a trace of how the host maps actual Raft output to machine inputs.
 
 **First reviewable change.** Step 1 alone, with trace, counterexample and D1/D2 findings. Defer a public host trait and the disk choice.
+
+## M1.5 · Exercise the runtime with real consensus
+
+[Integration evidence and review questions](../docs/reviews/m15-review.md)
+
+**Question.** Can three copies of the same runtime coordinate real voters and the unchanged KV application using the participant interfaces?
+
+**Exit.** Elect from supplied time, replicate a SET with one connected follower waiting for durability, then verify quorum reads and follower catch-up. Isolate the leader, replace its uncommitted suffix, heal and retry a previously executed request. Check the applied logs, client outcomes and repeatability of the failover trace. Demonstrate that an early append acknowledgement fails the experiment. Keep the adapter private pending review.
 
 ## M2 · Recover a replica on disk
 

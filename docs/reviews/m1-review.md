@@ -1,5 +1,7 @@
 # M1 · Three voters with controlled I/O
 
+[Decision backlog](../../spec/13-backlog.md) · [D1](../../spec/13-backlog.md#d1) · [D2](../../spec/13-backlog.md#d2) · [D4](../../spec/13-backlog.md#d4) · [D7](../../spec/13-backlog.md#d7) · [D8](../../spec/13-backlog.md#d8) · [D10](../../spec/13-backlog.md#d10)
+
 Run `cargo test --locked -p ikadashi-sim --test m1 -- --nocapture --test-threads=1` for the ordered trace, then `cargo xtask ci` for all regressions. Each test is its own replay schedule. Campaigns are explicit, only leaders tick, and the driver polls in voter order with FIFO delivery, dropping traffic across the specified partition. Each drive has a 512-round failure bound. No wall clock or randomized election timeout chooses the winner.
 
 ## D1 · Admission in these schedules

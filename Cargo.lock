@@ -90,7 +90,9 @@ name = "ikadashi-runtime"
 version = "0.0.0"
 dependencies = [
  "ikadashi-machine",
+ "raft",
  "sans-io-time",
+ "slog",
 ]
 
 [[package]]
