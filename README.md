@@ -8,7 +8,7 @@ The [P0 review](docs/p0-review.md) maps coordination decisions to behavioral tes
 
 ## Project plan
 
-[Read the numbered specification](spec/00-README.md) for the design, the verification strategy and the proposed delivery gates. P0 is the merged synthetic baseline. The next proposed experiment drives a real Raft follower while its storage flush is delayed.
+[Read the numbered specification](spec/00-README.md) for the design, the verification strategy and the proposed delivery gates. P0 is the merged synthetic baseline. The [M1 experiment](docs/m1-review.md) drives three real Raft voters with delayed storage and controlled transport.
 
 | Start here | Purpose |
 | --- | --- |
