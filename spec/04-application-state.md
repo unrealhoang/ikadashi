@@ -22,7 +22,7 @@ Within one generation, observed application cannot exceed actual execution, whic
 
 The publisher may retry and deliver out of order. Consumers atomically apply and deduplicate by stream and event ID. An order-sensitive consumer buffers gaps or requests replay. Seeing the same ID with different content is an integrity failure.
 
-Retain exact payloads until durable coverage is established. If event 52 is confirmed before 51, the contiguous covered prefix still ends at 50. After a crash the publisher may resend both. A stored counter of 52 cannot reconstruct either payload. The proposed reference path keeps the P0 consumer effect as the custody boundary until [D5](13-open-questions.md) changes it.
+Retain exact payloads until durable coverage is established. If event 52 is confirmed before 51, the contiguous covered prefix still ends at 50. After a crash the publisher may resend both. A stored counter of 52 cannot reconstruct either payload. The proposed reference path keeps the P0 consumer effect as the custody boundary until [D5](13-backlog.md#d5) changes it.
 
 ## 4.4 Expiration
 

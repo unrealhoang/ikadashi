@@ -1,6 +1,8 @@
 # M1.5 · Three runtimes, one ordered history
 
-Can the experimental [host](../crates/ikadashi-runtime/src/lib.rs) coordinate three real Raft voters without changing the [KV application](../crates/ikadashi-runtime/examples/redis/kv.rs)? Both tested histories work with the existing participant interfaces.
+[Decision backlog](../../spec/13-backlog.md) · [D1](../../spec/13-backlog.md#d1) · [D2](../../spec/13-backlog.md#d2) · [D7](../../spec/13-backlog.md#d7) · [D8](../../spec/13-backlog.md#d8) · [D11](../../spec/13-backlog.md#d11) · [D13](../../spec/13-backlog.md#d13)
+
+Can the experimental [host](../../crates/ikadashi-runtime/src/lib.rs) coordinate three real Raft voters without changing the [KV application](../../crates/ikadashi-runtime/examples/redis/kv.rs)? Both tested histories work with the existing participant interfaces.
 
 ## Reproduce
 
@@ -9,9 +11,9 @@ cargo test --locked -p ikadashi-runtime --test m15 -- --nocapture --test-threads
 cargo xtask ci
 ```
 
-The [histories](../crates/ikadashi-runtime/tests/m15.rs) run in memory. Each voter has its own application, runtime, RawNode and MemStorage. The [adapter](../crates/ikadashi-runtime/tests/cluster/adapter.rs) encodes SET and request identity, translates Ready and forwards persistence and application proofs. No-ops advance the applied index. GET uses a unique voter/serial context for ReadIndex, including reads forwarded from followers.
+The [histories](../../crates/ikadashi-runtime/tests/m15.rs) run in memory. Each voter has its own application, runtime, RawNode and MemStorage. The [adapter](../../crates/ikadashi-runtime/tests/cluster/adapter.rs) encodes SET and request identity, translates Ready and forwards persistence and application proofs. No-ops advance the applied index. GET uses a unique voter/serial context for ReadIndex, including reads forwarded from followers.
 
-The [driver](../crates/ikadashi-runtime/tests/cluster/mod.rs) advances to the next polled deadline. Voters use deterministic election intervals of 10, 12 and 14 ticks. Each round drives each host once, completes enabled flushes and delivers messages in stable link order, preserving FIFO within each link. The failover test runs twice and compares tick, submission, flush, message summary, drop and GET records. The printed trace covers that history.
+The [driver](../../crates/ikadashi-runtime/tests/cluster/mod.rs) advances to the next polled deadline. Voters use deterministic election intervals of 10, 12 and 14 ticks. Each round drives each host once, completes enabled flushes and delivers messages in stable link order, preserving FIFO within each link. The failover test runs twice and compares tick, submission, flush, message summary, drop and GET records. The printed trace covers that history.
 
 ## Observations
 

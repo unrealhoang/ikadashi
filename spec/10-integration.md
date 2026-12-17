@@ -14,7 +14,7 @@ Use a unique context for the authoritative read. Obtain a valid Raft barrier, wa
 
 ## 10.3 Change membership
 
-The proposed first policy admits one active learner per group. Review this policy under [D6](13-open-questions.md). Catch-up evidence, promotion, joint transition if required, removal and completion are separate observations. Feed committed changes into Raft in order. Recover configuration together with applied progress. Reconcile the actual configuration on takeover before resuming a pending operation.
+The proposed first policy admits one active learner per group. Review this policy under [D6](13-backlog.md#d6). Catch-up evidence, promotion, joint transition if required, removal and completion are separate observations. Feed committed changes into Raft in order. Recover configuration together with applied progress. Reconcile the actual configuration on takeover before resuming a pending operation.
 
 A membership request timing out cannot establish that the operation failed. Test loss of leadership at every committed transition and restart while joint. A removed node must not bootstrap itself from old files.
 

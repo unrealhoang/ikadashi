@@ -4,7 +4,7 @@ Ikadashi is a [raft-rs](https://github.com/tikv/raft-rs) runtime project for **i
 
 A matching engine motivated the [ME-1 timing contracts](docs/ME-1-runtime-contracts.md). Any deterministic service meeting those contracts can use the same design. The [service histories](spec/09-service-histories.md) show how to test a service with only client replies and a Redis-like data structure server with an optional change feed.
 
-The [P0 review](docs/p0-review.md) maps coordination decisions to behavioral tests and bounded models. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/ready-prefix-review.md).
+The [P0 review](docs/reviews/p0-review.md) maps coordination decisions to behavioral tests and bounded models. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/reviews/ready-prefix-review.md).
 
 ## Try the SET/GET host
 
@@ -12,11 +12,11 @@ The [P0 review](docs/p0-review.md) maps coordination decisions to behavioral tes
 printf 'GET color\nSET color blue\nGET color\n' | cargo run --quiet -p ikadashi-runtime --example redis
 ```
 
-Expected output is `(nil)`, `OK`, then `blue`. See the [application](crates/ikadashi-runtime/examples/redis/kv.rs), [host wiring](crates/ikadashi-runtime/examples/redis/main.rs) and [participant guarantees](docs/participants.md). This line-oriented example uses mock consensus, storage and transport. The [M1.5 integration test](docs/m15-review.md) runs the same KV application through three runtime instances with real raft-rs voters.
+Expected output is `(nil)`, `OK`, then `blue`. See the [application](crates/ikadashi-runtime/examples/redis/kv.rs), [host wiring](crates/ikadashi-runtime/examples/redis/main.rs) and [participant guarantees](docs/participants.md). This line-oriented example uses mock consensus, storage and transport. The [M1.5 integration test](docs/reviews/m15-review.md) runs the same KV application through three runtime instances with real raft-rs voters.
 
 ## Project plan
 
-[Read the numbered specification](spec/00-README.md) for the design, the verification strategy and the proposed delivery gates. P0 is the merged synthetic baseline. The [M1 experiment](docs/m1-review.md) drives three real Raft voters with delayed storage and controlled transport.
+[Read the numbered specification](spec/00-README.md) for the design, the verification strategy and the proposed delivery gates. P0 is the merged synthetic baseline. The [M1 experiment](docs/reviews/m1-review.md) drives three real Raft voters with delayed storage and controlled transport.
 
 | Start here | Purpose |
 | --- | --- |
@@ -24,7 +24,7 @@ Expected output is `(nil)`, `OK`, then `blue`. See the [application](crates/ikad
 | [Raft boundary](spec/03-raft-boundary.md) | First live integration experiment |
 | [Testing](spec/08-testing.md) | Evidence and limits of each verification claim |
 | [Package layout](spec/12-package-layout.md) | Current and proposed dependency rules |
-| [Open questions](spec/13-open-questions.md) | Decisions due at each gate |
+| [Decision backlog](spec/13-backlog.md) | Deferred decisions and their source reviews |
 | [RFCs](rfcs/README.md) | Record changes to durable decisions |
 
 ## Run the checks
@@ -56,7 +56,7 @@ The first run downloads the pinned TLA+ tools release into `.tools/`. The runner
 | [Replacement](spec/me1/Replacement.tla) | A replaced request cannot receive the committed result. | ByIndex answers the displaced request. |
 | [Composition](spec/me1/Composition.tla) | Durability, execution, output recovery and snapshot transitions compose across restart. | Volatile, Stale, Gap, BookOnly, Reset and Rollback weaken individual rules. |
 
-See [bounds and controls](docs/p0-review.md) for the schedules, assumptions and limitations. These checks do not establish an unbounded proof.
+See [bounds and controls](docs/reviews/p0-review.md) for the schedules, assumptions and limitations. These checks do not establish an unbounded proof.
 
 ## License
 

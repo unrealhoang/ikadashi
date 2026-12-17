@@ -23,5 +23,5 @@ The follower must never acknowledge success externally before the required durab
 
 ## 3.3 Two open boundaries
 
-- **Admission before inspection.** The fixture accepts an output estimate at acquisition. Investigate whether the live host can derive a safe bound before inspecting Ready. Record which information is available at proposal, replication and replay. See [D1](13-open-questions.md).
-- **Incoming snapshots.** A snapshot may arrive inside the very Ready whose release it constrains. The current standalone drain guard requires the ordinary step gate to be open. Exercise this history before committing to a snapshot API. See [D3](13-open-questions.md).
+- **Admission before inspection.** The fixture accepts an output estimate at acquisition. Investigate whether the live host can derive a safe bound before inspecting Ready. Record which information is available at proposal, replication and replay. See [D1](13-backlog.md#d1).
+- **Incoming snapshots.** A snapshot may arrive inside the very Ready whose release it constrains. The current standalone drain guard requires the ordinary step gate to be open. Exercise this history before committing to a snapshot API. See [D3](13-backlog.md#d3).

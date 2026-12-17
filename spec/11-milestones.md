@@ -4,7 +4,7 @@
 
 | Gate | Deliverable | Requires | Decisions due |
 | --- | --- | --- | --- |
-| M0 · merged | Synthetic decisions and bounded models | ME-1 | [P0 observations](../docs/p0-review.md) carried forward |
+| M0 · merged | Synthetic decisions and bounded models | ME-1 | [P0 observations](../docs/reviews/p0-review.md) carried forward |
 | M1 · experiment merged | Real Raft with controlled I/O | M0 | D1, D2 |
 | M1.5 | Three-voter KV through the generic runtime | M1 | D1, D2 evidence |
 | M2 | Recoverable local replica and snapshot transfer | M1.5 | D3, D4, D5 |
@@ -12,17 +12,17 @@
 | M4 | Progress under overload and recovery | M3 | D7, D8 |
 | M5 | Service integration and release evidence | M4 | D9, D10 |
 
-[Decision register](13-open-questions.md) · [Verification rules](08-testing.md) · [Dependency boundaries](12-package-layout.md)
+[Decision backlog](13-backlog.md) · [Verification rules](08-testing.md) · [Dependency boundaries](12-package-layout.md)
 
 A gate closes when its experiment is reproducible on a named revision and the user accepts the evidence and limitations. Earlier gates remain regression checks. Independent experiments can run ahead when they inform an expensive decision. A successful experiment alone does not freeze an interface.
 
 ## M0 · Decisions under synthetic participants
 
-**Evidence already merged.** Two Rust integration suites exercise 12 tests. Four finite TLA+ models and eleven negative configurations check selected safety and progress claims. See [P0 review](../docs/p0-review.md) for scope. Reproduce with `cargo xtask ci`. No real storage, transport or consensus execution is implied.
+**Evidence already merged.** Two Rust integration suites exercise 12 tests. Four finite TLA+ models and eleven negative configurations check selected safety and progress claims. See [P0 review](../docs/reviews/p0-review.md) for scope. Reproduce with `cargo xtask ci`. No real storage, transport or consensus execution is implied.
 
 ## M1 · Put a real RawNode behind the tests
 
-[M1 experiment, trace and D1/D2 findings](../docs/m1-review.md) · pending review
+[M1 experiment, trace and D1/D2 findings](../docs/reviews/m1-review.md) · pending review
 
 **Question.** Can the host obtain all the evidence the machine assumes while continuing to drive Raft?
 
@@ -36,7 +36,7 @@ A gate closes when its experiment is reproducible on a named revision and the us
 
 ## M1.5 · Exercise the runtime with real consensus
 
-[Integration evidence and review questions](../docs/m15-review.md)
+[Integration evidence and review questions](../docs/reviews/m15-review.md)
 
 **Question.** Can three copies of the same runtime coordinate real voters and the unchanged KV application using the participant interfaces?
 

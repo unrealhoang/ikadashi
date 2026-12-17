@@ -23,4 +23,4 @@ Run the same histories against a deterministic participant and the first persist
 
 ## 5.3 Selection experiment
 
-Compare candidate backends on the same append, truncate and vote history. Measure foreground staging time while flushes stall, restart work, retained memory and the ability to exclude an obsolete writer. Reject any candidate that cannot demonstrate S1–S4 and F1 before comparing throughput. [D4](13-open-questions.md) records the decision. There is no preferred on-disk format yet.
+Compare candidate backends on the same append, truncate and vote history. Measure foreground staging time while flushes stall, restart work, retained memory and the ability to exclude an obsolete writer. Reject any candidate that cannot demonstrate S1–S4 and F1 before comparing throughput. [D4](13-backlog.md#d4) records the decision. There is no preferred on-disk format yet.

@@ -55,15 +55,6 @@ The fixed Redis leader has no timers. The [timed test participant](../crates/ika
 
 Ownership prevents reuse of a moved token. It cannot force a participant to consume it, prove that a receipt is true or prevent colluding implementations from transferring evidence between groups. The host trusts its adapters.
 
-## Scope and review
+## Evidence and limitations
 
-The host reuses the machine's ReadyPrefix. P0's Coordinator still owns a fixture-specific command, outcome and image. This experiment uses generic application state instead of converting a SET into a predetermined output vector. It serializes application, releases at most one new Ready per turn and holds committed work until the corresponding durable prefix. The [real RawNode experiment](m1-review.md) remains independent. No claim of live adapter conformance, general liveness or M2 disk recovery follows.
-
-[Integration histories](../crates/ikadashi-runtime/tests/contract.rs) hold receipts, race reads with application, recover an isolated cut, retry an overwritten key and inject ambiguous failure. [A second service](../crates/ikadashi-runtime/tests/publication.rs) emits two events and loses a receipt. Compile-fail examples check token construction and reuse. Run cargo xtask ci.
-
-**Unprioritized observations for review**
-
-- GET contexts and deduplication outcomes can accumulate. A production caller needs an admission and retention policy, including a bound on a single Ready and event fan-out.
-- The mock commits in the same batch as staging. A live adapter must support later commit-only work, configuration changes, advancement outputs and snapshot installation. The current extension for transfer declares only the interface.
-- The in-memory image is opaque and cloned. A durable codec, stream binding, recovery gating and a generation switch need independent evidence. Constructing a host from a cut assumes the caller has validated its recovery boundary.
-- The synchronous application and head-only publication paths trade concurrency for simplicity. Test a slow consumer and a slow application separately before choosing an asynchronous interface.
+See the [participant review](reviews/participants-review.md) for the original experiment and the [M1.5 review](reviews/m15-review.md) for the real three-voter integration. Track open decisions in the [backlog](../spec/13-backlog.md).
