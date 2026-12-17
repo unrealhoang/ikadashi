@@ -1,12 +1,13 @@
 # 11 · Milestones and acceptance
 
-**Current position.** M0 records the P0 baseline merged in [#3](https://github.com/unrealhoang/ikadashi/pull/3). M1–M5 are proposed delivery milestones. The earlier P1 concerns remain membership and general liveness. M3 targets membership and M4 targets progress. The numbering below tracks delivery dependencies separately from verification priorities.
+**Current position.** M0 records the P0 baseline merged in [#3](https://github.com/unrealhoang/ikadashi/pull/3). M1 has merged experimental evidence. M1.5 connects that experiment to the generic runtime. M2–M5 remain proposed. The earlier P1 concerns remain membership and general liveness. M3 targets membership and M4 targets progress. The numbering below tracks delivery dependencies separately from verification priorities.
 
 | Gate | Deliverable | Requires | Decisions due |
 | --- | --- | --- | --- |
 | M0 · merged | Synthetic decisions and bounded models | ME-1 | [P0 observations](../docs/p0-review.md) carried forward |
-| M1 · proposed next | Real Raft with controlled I/O | M0 | D1, D2 |
-| M2 | Recoverable local replica and snapshot transfer | M1 | D3, D4, D5 |
+| M1 · experiment merged | Real Raft with controlled I/O | M0 | D1, D2 |
+| M1.5 | Three-voter KV through the generic runtime | M1 | D1, D2 evidence |
+| M2 | Recoverable local replica and snapshot transfer | M1.5 | D3, D4, D5 |
 | M3 | Reconfigurable cluster and authoritative reads | M2 | D6 |
 | M4 | Progress under overload and recovery | M3 | D7, D8 |
 | M5 | Service integration and release evidence | M4 | D9, D10 |
@@ -32,6 +33,14 @@ A gate closes when its experiment is reproducible on a named revision and the us
 **Exit.** A replayable run shows a quorum can commit with one isolated follower. In the delayed-flush trial a connected follower withholds any success that depends on unobserved persistence. After healing, all replicas agree on the committed prefix. A replaced request never receives its successor's result. Deliberately releasing one deferred response early fails the test. Include a trace of how the host maps actual Raft output to machine inputs.
 
 **First reviewable change.** Step 1 alone, with trace, counterexample and D1/D2 findings. Defer a public host trait and the disk choice.
+
+## M1.5 · Exercise the runtime with real consensus
+
+[Integration evidence and review questions](../docs/m15-review.md)
+
+**Question.** Can three copies of the same runtime coordinate real voters and the unchanged KV application using the participant interfaces?
+
+**Exit.** Elect from supplied time, replicate a SET with one connected follower waiting for durability, then verify quorum reads and follower catch-up. Isolate the leader, replace its uncommitted suffix, heal and retry a previously executed request. Check the applied logs, client outcomes and repeatability of the failover trace. Demonstrate that an early append acknowledgement fails the experiment. Keep the adapter private pending review.
 
 ## M2 · Recover a replica on disk
 
