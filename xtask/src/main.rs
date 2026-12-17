@@ -11,7 +11,7 @@ mod tlc;
 const HELP: &str = "cargo xtask <ci|rust|layers|tlc>
   ci       Run all Rust checks and TLC
   rust     Check formatting, dependencies, Clippy and tests
-  layers   Check the machine crate's dependency boundary
+  layers   Check machine and runtime dependency boundaries
   tlc      Check ME-1 models and their negative controls";
 
 fn main() -> ExitCode {
@@ -82,7 +82,35 @@ fn layers() -> io::Result<()> {
             "ikadashi-machine must remain dependency-free\n{deps}"
         )));
     }
-    println!("Machine dependency boundary passed");
+    let runtime = cargo()
+        .args([
+            "tree",
+            "--locked",
+            "-p",
+            "ikadashi-runtime",
+            "--edges",
+            "normal,build",
+            "--prefix",
+            "none",
+            "--target",
+            "all",
+            "--all-features",
+        ])
+        .output()?;
+    if !runtime.status.success() {
+        return Err(io::Error::other(
+            String::from_utf8_lossy(&runtime.stderr).into_owned(),
+        ));
+    }
+    if String::from_utf8_lossy(&runtime.stdout)
+        .lines()
+        .any(|l| l.starts_with("ikadashi-sim "))
+    {
+        return Err(io::Error::other(
+            "ikadashi-runtime cannot depend on ikadashi-sim",
+        ));
+    }
+    println!("Machine and runtime dependency boundaries passed");
     Ok(())
 }
 

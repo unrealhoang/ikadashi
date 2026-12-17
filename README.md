@@ -6,6 +6,14 @@ A matching engine motivated the [ME-1 timing contracts](docs/ME-1-runtime-contra
 
 The [P0 review](docs/p0-review.md) maps coordination decisions to behavioral tests and bounded models. See [how we work](CONTRIBUTING.md) and the [first retrospective](docs/ready-prefix-review.md).
 
+## Try the SET/GET host
+
+```sh
+printf 'GET color\nSET color blue\nGET color\n' | cargo run --quiet -p ikadashi-runtime --example redis
+```
+
+Expected output is `(nil)`, `OK`, then `blue`. See the [application](crates/ikadashi-runtime/examples/redis/kv.rs), [host wiring](crates/ikadashi-runtime/examples/redis/main.rs) and [participant guarantees](docs/participants.md). This line-oriented example uses mock consensus, storage and transport. The separate M1 tests exercise real Raft.
+
 ## Project plan
 
 [Read the numbered specification](spec/00-README.md) for the design, the verification strategy and the proposed delivery gates. P0 is the merged synthetic baseline. The [M1 experiment](docs/m1-review.md) drives three real Raft voters with delayed storage and controlled transport.

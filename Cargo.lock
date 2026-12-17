@@ -86,6 +86,13 @@ name = "ikadashi-machine"
 version = "0.0.0"
 
 [[package]]
+name = "ikadashi-runtime"
+version = "0.0.0"
+dependencies = [
+ "ikadashi-machine",
+]
+
+[[package]]
 name = "ikadashi-sim"
 version = "0.0.0"
 dependencies = [
