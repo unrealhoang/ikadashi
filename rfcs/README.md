@@ -10,4 +10,4 @@ Use a short RFC when a decision changes an externally relied-on guarantee, an on
 
 ## Index
 
-No numbered decisions have been accepted yet. The first available number is 0001.
+[0001 · Experimental participant boundary](0001-participant-boundary.md) — Proposed.

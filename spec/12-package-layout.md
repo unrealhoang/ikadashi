@@ -7,11 +7,12 @@ The [workspace](../Cargo.toml) uses Rust 2024, a shared version, Rust 1.85 as th
 | Location | Role | Current dependencies |
 | --- | --- | --- |
 | [ikadashi-machine](../crates/ikadashi-machine/src/lib.rs) · rank 0 | Deterministic coordination and fixture image | no_std with alloc, no Cargo dependencies |
+| [ikadashi-runtime](../crates/ikadashi-runtime/src/lib.rs) · rank 1 | Experimental participant interfaces and host under [RFC 0001](../rfcs/0001-participant-boundary.md) | Machine and sans-io-time (default features disabled) |
 | [ikadashi-sim](../crates/ikadashi-sim/tests/p0.rs) · rank 1 | Synthetic histories and participant adapters | Machine through a dev-dependency |
 | [xtask](../xtask/src/main.rs) · tooling | Formatting, dependency check, tests and TLC | Standard library and external tools |
 | [me1/](me1/) · specification | Executable finite models and controls | TLC, outside the Rust graph |
 
-`cargo xtask layers` checks the machine's normal and build dependency tree across targets. It does not check a general rank graph or prove determinism. A test can exercise the machine without granting production code access to the test harness.
+`cargo xtask layers` checks the machine's normal and build dependency tree across targets. It also rejects a simulator dependency in the runtime normal or build tree. It does not check a general rank graph or prove determinism. A test can exercise the machine without granting production code access to the test harness.
 
 ## 12.2 Proposed boundaries
 

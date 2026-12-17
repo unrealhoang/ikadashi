@@ -86,6 +86,14 @@ name = "ikadashi-machine"
 version = "0.0.0"
 
 [[package]]
+name = "ikadashi-runtime"
+version = "0.0.0"
+dependencies = [
+ "ikadashi-machine",
+ "sans-io-time",
+]
+
+[[package]]
 name = "ikadashi-sim"
 version = "0.0.0"
 dependencies = [
@@ -254,6 +262,12 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "sans-io-time"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6e1c4baf93f2fbecd194191bdb8b911b14f37ae35f0d1e1cbfb4cb6e067e8c52"
 
 [[package]]
 name = "serde"
